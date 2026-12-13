@@ -72,7 +72,7 @@
     { label: "About", hint: "Section", run: () => { location.hash = "#about"; } },
     { label: "Projects", hint: "Section", run: () => { location.hash = "#projects"; } },
     { label: "Learning Journey", hint: "Section", run: () => { location.hash = "#journey"; } },
-    { label: "GitHub Activity", hint: "Section", run: () => { location.hash = "#github"; } },
+    { label: "LeetCode Activity", hint: "Section", run: () => { location.hash = "#leetcode"; } },
     { label: "Skills & Technologies", hint: "Section", run: () => { location.hash = "#skills"; } },
     { label: "Education", hint: "Section", run: () => { location.hash = "#education"; } },
     { label: "Contact", hint: "Section", run: () => { location.hash = "#contact"; } },
@@ -86,7 +86,7 @@
     },
     { label: "Open GitHub (@vipinpra09)", hint: "External", run: () => window.open("https://github.com/vipinpra09", "_blank", "noopener") },
     { label: "Open LinkedIn", hint: "External", run: () => window.open("https://www.linkedin.com/in/vipinprajapati7348/", "_blank", "noopener") },
-    { label: "Open LeetCode (@Vipinpra09)", hint: "External", run: () => window.open("https://leetcode.com/Vipinpra09", "_blank", "noopener") },
+    { label: "Open LeetCode (@vipinpra09)", hint: "External", run: () => window.open("https://leetcode.com/u/vipinpra09/", "_blank", "noopener") },
     { label: "Download Resume (PDF)", hint: "File", run: () => { window.location.href = "assets/Vipin.CVFinal.pdf"; } },
   ];
 
@@ -187,13 +187,11 @@
     });
   });
 
-  /* ---------- GitHub Contribution Heatmap (Banner + Section) ---------- */
-  const heatmapEl = $("#github-heatmap");
-  const heatmapSummary = $("#heatmap-summary");
+  /* ---------- GitHub Contribution Heatmap (Banner) ---------- */
   const bannerHeatmapEl = $("#banner-heatmap");
   const bannerHeatmapTag = $("#banner-heatmap-tag");
 
-  if (heatmapEl || bannerHeatmapEl) {
+  if (bannerHeatmapEl) {
     fetch(`https://github-contributions-api.jogruber.de/v4/${USERNAME}?y=last`)
       .then((res) => {
         if (!res.ok) throw new Error("Heatmap API error");
@@ -203,9 +201,6 @@
         const contributions = Array.isArray(data.contributions) ? data.contributions : [];
         if (!contributions.length) throw new Error("No contribution data");
         const total = contributions.reduce((sum, d) => sum + (d.count || 0), 0);
-        if (heatmapSummary) {
-          heatmapSummary.innerHTML = `<strong>${total}</strong> contributions in the last year`;
-        }
         if (bannerHeatmapTag) {
           bannerHeatmapTag.textContent = `@${USERNAME} · ${total} contributions`;
         }
@@ -215,71 +210,41 @@
             return `<div class="heatmap-cell lvl-${lvl}" title="${d.date}: ${d.count} contribution${d.count === 1 ? "" : "s"}"></div>`;
           })
           .join("");
-        const gridHtml = `<div class="heatmap-grid">${cells}</div>`;
-        if (heatmapEl) heatmapEl.innerHTML = gridHtml;
-        if (bannerHeatmapEl) bannerHeatmapEl.innerHTML = gridHtml;
+        bannerHeatmapEl.innerHTML = `<div class="heatmap-grid">${cells}</div>`;
       })
-      .catch(() => {
-        if (heatmapEl) {
-          heatmapEl.innerHTML = `<p class="heatmap-loading">View live contribution graph on <a href="https://github.com/${USERNAME}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">github.com/${USERNAME}</a>.</p>`;
-        }
-      });
+      .catch(() => {});
   }
 
-  /* ---------- GitHub Recent Repositories ---------- */
-  const reposEl = $("#repos");
-  const langColors = {
-    Java: "#b07219",
-    JavaScript: "#f1e05a",
-    TypeScript: "#3178c6",
-    HTML: "#e34c26",
-    CSS: "#563d7c",
-    Python: "#3572A5",
-    "C++": "#f34b7d",
-    C: "#555555",
-  };
-
-  if (reposEl) {
+  /* ---------- Live LeetCode Stats Enhancement ---------- */
+  const lcTotalEl = $("#lc-total");
+  if (lcTotalEl) {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 8000);
-
-    fetch(`https://api.github.com/users/${USERNAME}/repos?sort=updated&per_page=4`, {
-      signal: controller.signal,
-      headers: { Accept: "application/vnd.github+json" },
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error(`GitHub API ${res.status}`);
-        return res.json();
-      })
-      .then((repos) => {
-        if (!Array.isArray(repos) || !repos.length) {
-          reposEl.innerHTML = `<p class="repo-error">No public repositories found yet. Visit <a href="https://github.com/${USERNAME}" target="_blank" rel="noopener noreferrer">github.com/${USERNAME}</a>.</p>`;
-          return;
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
+    fetch(`https://leetcode-api-faisalshohag.vercel.app/${USERNAME}`, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data || typeof data.totalSolved !== "number") return;
+        const total = data.totalSolved;
+        const easy = Number(data.easySolved) || 0;
+        const medium = Number(data.mediumSolved) || 0;
+        const hard = Number(data.hardSolved) || 0;
+        lcTotalEl.textContent = String(total);
+        const easyEl = $("#lc-easy");
+        const medEl = $("#lc-medium");
+        const hardEl = $("#lc-hard");
+        if (easyEl) easyEl.textContent = String(easy);
+        if (medEl) medEl.textContent = String(medium);
+        if (hardEl) hardEl.textContent = String(hard);
+        if (total > 0) {
+          const easyBar = $(".lc-bar__fill--easy");
+          const medBar = $(".lc-bar__fill--medium");
+          const hardBar = $(".lc-bar__fill--hard");
+          if (easyBar) easyBar.style.width = `${((easy / total) * 100).toFixed(1)}%`;
+          if (medBar) medBar.style.width = `${((medium / total) * 100).toFixed(1)}%`;
+          if (hardBar) hardBar.style.width = `${((hard / total) * 100).toFixed(1)}%`;
         }
-        reposEl.innerHTML = repos
-          .map((repo) => {
-            const lang = repo.language || "";
-            const color = langColors[lang] || "#8b949e";
-            const desc = (repo.description || "No description yet.").replace(/</g, "&lt;");
-            const stars = repo.stargazers_count || 0;
-            const forks = repo.forks_count || 0;
-            return `
-              <article class="repo-card">
-                <h4>${repo.name}</h4>
-                <p>${desc}</p>
-                <div class="repo-card__meta">
-                  ${lang ? `<span><span class="lang-dot" style="background:${color}"></span>${lang}</span>` : ""}
-                  ${stars ? `<span>&#9733; ${stars}</span>` : ""}
-                  ${forks ? `<span>Forks: ${forks}</span>` : ""}
-                </div>
-                <a href="${repo.html_url}" target="_blank" rel="noopener noreferrer">Open on GitHub &nearr;</a>
-              </article>`;
-          })
-          .join("");
       })
-      .catch(() => {
-        reposEl.innerHTML = `<p class="repo-error">Couldn't load repositories right now. Browse them on <a href="https://github.com/${USERNAME}" target="_blank" rel="noopener noreferrer">github.com/${USERNAME}</a>.</p>`;
-      })
+      .catch(() => {})
       .finally(() => clearTimeout(timeoutId));
   }
 

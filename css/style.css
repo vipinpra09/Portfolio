@@ -898,7 +898,141 @@ ul[role="list"] {
   gap: 5px;
 }
 
-/* ---------- GitHub Activity Heatmap & Repos ---------- */
+/* ---------- LeetCode Activity Card ---------- */
+.lc-card {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lc-stats-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+@media (min-width: 600px) {
+  .lc-stats-row {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+.lc-stat {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg);
+}
+
+.lc-stat strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.lc-stat span {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.lc-diff-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 560px) {
+  .lc-diff-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.lc-diff-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lc-diff-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.lc-diff-head strong {
+  font-family: "Geist Mono", monospace;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.lc-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.lc-bar__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.lc-bar__fill--easy { background: #34d399; }
+.lc-bar__fill--medium { background: #fbbf24; }
+.lc-bar__fill--hard { background: #f87171; }
+
+.lc-meta-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px dotted var(--border);
+}
+
+@media (min-width: 560px) {
+  .lc-meta-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.lc-meta-group,
+.lc-topics {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lc-meta-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.lc-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.lc-tags span {
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  background: var(--bg);
+}
 .heatmap-card {
   padding: 14px 16px;
   border: 1px solid var(--border);
