@@ -1228,7 +1228,8 @@ ul[role="list"] {
   border-style: dashed;
 }
 
-.skill-pill img {
+.skill-pill img,
+.skill-pill .skill-svg {
   width: 16px;
   height: 16px;
   object-fit: contain;
