@@ -87,7 +87,6 @@
     { label: "Open GitHub (@vipinpra09)", hint: "External", run: () => window.open("https://github.com/vipinpra09", "_blank", "noopener") },
     { label: "Open LinkedIn", hint: "External", run: () => window.open("https://www.linkedin.com/in/vipinprajapati7348/", "_blank", "noopener") },
     { label: "Open LeetCode (@vipinpra09)", hint: "External", run: () => window.open("https://leetcode.com/u/vipinpra09/", "_blank", "noopener") },
-    { label: "Download Resume (PDF)", hint: "File", run: () => { window.location.href = "assets/Vipin.CVFinal.pdf"; } },
   ];
 
   let selectedIdx = 0;
