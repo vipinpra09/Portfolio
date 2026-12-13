@@ -433,11 +433,14 @@ ul[role="list"] {
 
 .profile-banner {
   position: relative;
-  height: 124px;
+  height: 136px;
   border-radius: 10px;
   border: 1px solid var(--border);
   overflow: hidden;
   background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .profile-banner__grid {
@@ -447,13 +450,52 @@ ul[role="list"] {
     linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
     linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
   background-size: 28px 28px;
-  opacity: 0.45;
+  opacity: 0.3;
+}
+
+.profile-banner__heatmap {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 14px 16px 26px;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  opacity: 0.9;
+}
+
+.profile-banner__heatmap .heatmap-grid {
+  gap: 3px;
+}
+
+.profile-banner__heatmap .heatmap-cell {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
 }
 
 .profile-banner__glow {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 22% 30%, rgba(161, 161, 170, 0.16), transparent 60%);
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(to top, var(--bg) 0%, transparent 42%),
+    linear-gradient(to right, var(--surface) 0%, transparent 14%, transparent 86%, var(--surface) 100%);
+}
+
+.profile-banner__tag {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  z-index: 3;
+  font-family: "Geist Mono", monospace;
+  font-size: 10.5px;
+  color: var(--text-muted);
+  background: var(--bg);
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
 }
 
 .profile-identity {
@@ -463,7 +505,7 @@ ul[role="list"] {
   margin-top: -34px;
   padding: 0 6px;
   position: relative;
-  z-index: 1;
+  z-index: 4;
 }
 
 .profile-avatar {

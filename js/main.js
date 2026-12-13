@@ -187,11 +187,13 @@
     });
   });
 
-  /* ---------- GitHub Contribution Heatmap ---------- */
+  /* ---------- GitHub Contribution Heatmap (Banner + Section) ---------- */
   const heatmapEl = $("#github-heatmap");
   const heatmapSummary = $("#heatmap-summary");
+  const bannerHeatmapEl = $("#banner-heatmap");
+  const bannerHeatmapTag = $("#banner-heatmap-tag");
 
-  if (heatmapEl) {
+  if (heatmapEl || bannerHeatmapEl) {
     fetch(`https://github-contributions-api.jogruber.de/v4/${USERNAME}?y=last`)
       .then((res) => {
         if (!res.ok) throw new Error("Heatmap API error");
@@ -204,16 +206,23 @@
         if (heatmapSummary) {
           heatmapSummary.innerHTML = `<strong>${total}</strong> contributions in the last year`;
         }
+        if (bannerHeatmapTag) {
+          bannerHeatmapTag.textContent = `@${USERNAME} · ${total} contributions`;
+        }
         const cells = contributions
           .map((d) => {
             const lvl = Math.min(4, Math.max(0, Number(d.level) || 0));
             return `<div class="heatmap-cell lvl-${lvl}" title="${d.date}: ${d.count} contribution${d.count === 1 ? "" : "s"}"></div>`;
           })
           .join("");
-        heatmapEl.innerHTML = `<div class="heatmap-grid">${cells}</div>`;
+        const gridHtml = `<div class="heatmap-grid">${cells}</div>`;
+        if (heatmapEl) heatmapEl.innerHTML = gridHtml;
+        if (bannerHeatmapEl) bannerHeatmapEl.innerHTML = gridHtml;
       })
       .catch(() => {
-        heatmapEl.innerHTML = `<p class="heatmap-loading">View live contribution graph on <a href="https://github.com/${USERNAME}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">github.com/${USERNAME}</a>.</p>`;
+        if (heatmapEl) {
+          heatmapEl.innerHTML = `<p class="heatmap-loading">View live contribution graph on <a href="https://github.com/${USERNAME}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">github.com/${USERNAME}</a>.</p>`;
+        }
       });
   }
 
