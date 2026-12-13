@@ -1033,6 +1033,11 @@ ul[role="list"] {
   color: var(--text-secondary);
   background: var(--bg);
 }
+
+.lc-heatmap-wrap {
+  padding-top: 12px;
+  border-top: 1px dotted var(--border);
+}
 .heatmap-card {
   padding: 14px 16px;
   border: 1px solid var(--border);

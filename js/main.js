@@ -215,20 +215,49 @@
       .catch(() => {});
   }
 
-  /* ---------- Live LeetCode Stats Enhancement ---------- */
+  /* ---------- Live LeetCode Stats & Submission Heatmap ---------- */
   const lcTotalEl = $("#lc-total");
-  if (lcTotalEl) {
+  const lcHeatmapEl = $("#lc-heatmap");
+  const lcHeatmapSummary = $("#lc-heatmap-summary");
+
+  const renderLeetCodeHeatmap = (calendarObj) => {
+    if (!lcHeatmapEl || !calendarObj || typeof calendarObj !== "object") return;
+    const now = new Date();
+    const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    const dayMs = 86400000;
+    const endDay = new Date(todayUtc);
+    const totalDays = 52 * 7 + endDay.getUTCDay() + 1;
+    const startUtc = todayUtc - (totalDays - 1) * dayMs;
+
+    let yearTotal = 0;
+    const cells = [];
+    for (let i = 0; i < totalDays; i++) {
+      const tsMs = startUtc + i * dayMs;
+      const tsSec = String(Math.floor(tsMs / 1000));
+      const count = Number(calendarObj[tsSec]) || 0;
+      yearTotal += count;
+      const lvl = count === 0 ? 0 : count <= 2 ? 1 : count <= 5 ? 2 : count <= 10 ? 3 : 4;
+      const dateStr = new Date(tsMs).toISOString().slice(0, 10);
+      cells.push(`<div class="heatmap-cell lvl-${lvl}" title="${dateStr}: ${count} submission${count === 1 ? "" : "s"}"></div>`);
+    }
+    lcHeatmapEl.innerHTML = `<div class="heatmap-grid">${cells.join("")}</div>`;
+    if (lcHeatmapSummary && yearTotal > 0) {
+      lcHeatmapSummary.innerHTML = `<strong>${yearTotal}</strong> submissions in the past year`;
+    }
+  };
+
+  if (lcTotalEl || lcHeatmapEl) {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 5000);
+    const timeoutId = setTimeout(() => controller.abort(), 7000);
     fetch(`https://leetcode-api-faisalshohag.vercel.app/${USERNAME}`, { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (!data || typeof data.totalSolved !== "number") return;
+        if (!data || typeof data.totalSolved !== "number") throw new Error("Invalid LeetCode response");
         const total = data.totalSolved;
         const easy = Number(data.easySolved) || 0;
         const medium = Number(data.mediumSolved) || 0;
         const hard = Number(data.hardSolved) || 0;
-        lcTotalEl.textContent = String(total);
+        if (lcTotalEl) lcTotalEl.textContent = String(total);
         const easyEl = $("#lc-easy");
         const medEl = $("#lc-medium");
         const hardEl = $("#lc-hard");
@@ -243,8 +272,15 @@
           if (medBar) medBar.style.width = `${((medium / total) * 100).toFixed(1)}%`;
           if (hardBar) hardBar.style.width = `${((hard / total) * 100).toFixed(1)}%`;
         }
+        if (data.submissionCalendar) {
+          renderLeetCodeHeatmap(data.submissionCalendar);
+        }
       })
-      .catch(() => {})
+      .catch(() => {
+        if (lcHeatmapEl) {
+          lcHeatmapEl.innerHTML = `<p class="heatmap-loading">View live submission heatmap on <a href="https://leetcode.com/u/${USERNAME}/" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">leetcode.com/u/${USERNAME}</a>.</p>`;
+        }
+      })
       .finally(() => clearTimeout(timeoutId));
   }
 
