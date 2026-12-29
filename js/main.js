@@ -300,6 +300,16 @@
       .finally(() => clearTimeout(timeoutId));
   }
 
+  /* The restored contact form has no verified recipient. */
+  $("#contact-form")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const status = $("#form-status");
+    if (status) {
+      status.textContent = "Email is not configured yet. Please use the LinkedIn link above.";
+      status.className = "form-status error";
+    }
+  });
+
   /* ---------- Footer Year ---------- */
   const yearEl = $("#year");
   if (yearEl) yearEl.textContent = new Date().getFullYear();
