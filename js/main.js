@@ -10,7 +10,7 @@
   const applyTheme = (theme) => {
     document.documentElement.setAttribute("data-theme", theme);
     const metaTheme = $('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute("content", theme === "light" ? "#ffffff" : "#09090b");
+    if (metaTheme) metaTheme.setAttribute("content", theme === "light" ? "#f7f7ef" : "#101915");
     try {
       localStorage.setItem("vp-theme", theme);
     } catch (_) {}
@@ -27,15 +27,17 @@
   const mobileDrawerClose = $("#mobile-drawer-close");
 
   const closeDrawer = () => {
-    if (!mobileDrawer) return;
+    if (!mobileDrawer || mobileDrawer.hidden) return;
     mobileDrawer.hidden = true;
     mobileNavBtn?.setAttribute("aria-expanded", "false");
+    mobileNavBtn?.focus();
   };
 
   mobileNavBtn?.addEventListener("click", () => {
     if (!mobileDrawer) return;
     mobileDrawer.hidden = false;
     mobileNavBtn.setAttribute("aria-expanded", "true");
+    mobileDrawerClose?.focus();
   });
 
   mobileDrawerClose?.addEventListener("click", closeDrawer);
@@ -67,6 +69,13 @@
   const cmdOpenBtn = $("#cmd-open-btn");
   const cmdInput = $("#cmd-input");
   const cmdList = $("#cmd-list");
+  if (cmdInput && cmdList) {
+    cmdInput.setAttribute("role", "combobox");
+    cmdInput.setAttribute("aria-label", "Search commands");
+    cmdInput.setAttribute("aria-controls", "cmd-list");
+    cmdInput.setAttribute("aria-expanded", "false");
+    cmdInput.setAttribute("aria-autocomplete", "list");
+  }
 
   const commands = [
     { label: "About", hint: "Section", run: () => { location.hash = "#about"; } },
@@ -91,24 +100,30 @@
 
   let selectedIdx = 0;
   let filteredCmds = commands;
+  let cmdPreviousFocus = null;
 
   const renderCmds = () => {
     if (!cmdList) return;
     if (!filteredCmds.length) {
       cmdList.innerHTML = `<li class="cmd-item"><span>No matching commands</span><span>—</span></li>`;
+      cmdInput?.removeAttribute("aria-activedescendant");
       return;
     }
     cmdList.innerHTML = filteredCmds
       .map(
         (cmd, idx) =>
-          `<li class="cmd-item ${idx === selectedIdx ? "is-selected" : ""}" role="option" data-idx="${idx}"><span>${cmd.label}</span><span>${cmd.hint}</span></li>`
+          `<li id="cmd-option-${idx}" class="cmd-item ${idx === selectedIdx ? "is-selected" : ""}" role="option" aria-selected="${idx === selectedIdx}" data-idx="${idx}"><span>${cmd.label}</span><span>${cmd.hint}</span></li>`
       )
       .join("");
+    cmdInput?.setAttribute("aria-activedescendant", `cmd-option-${selectedIdx}`);
   };
 
   const openCmd = () => {
-    if (!cmdBackdrop || !cmdInput) return;
+    if (!cmdBackdrop || !cmdInput || !cmdBackdrop.hidden) return;
+    if (mobileDrawer && !mobileDrawer.hidden) closeDrawer();
+    cmdPreviousFocus = document.activeElement;
     cmdBackdrop.hidden = false;
+    cmdInput.setAttribute("aria-expanded", "true");
     cmdInput.value = "";
     filteredCmds = commands;
     selectedIdx = 0;
@@ -117,8 +132,10 @@
   };
 
   const closeCmd = () => {
-    if (!cmdBackdrop) return;
+    if (!cmdBackdrop || cmdBackdrop.hidden) return;
     cmdBackdrop.hidden = true;
+    cmdInput?.setAttribute("aria-expanded", "false");
+    cmdPreviousFocus?.focus();
   };
 
   cmdOpenBtn?.addEventListener("click", openCmd);
@@ -150,6 +167,7 @@
     }
     if (cmdBackdrop && !cmdBackdrop.hidden) {
       if (e.key === "Escape") closeCmd();
+      else if (e.key === "Tab") { e.preventDefault(); cmdInput?.focus(); }
       else if (e.key === "ArrowDown" && filteredCmds.length) {
         e.preventDefault();
         selectedIdx = (selectedIdx + 1) % filteredCmds.length;
@@ -164,6 +182,14 @@
         closeCmd();
         cmd.run();
       }
+    } else if (e.key === "Escape" && mobileDrawer && !mobileDrawer.hidden) {
+      closeDrawer();
+    } else if (e.key === "Tab" && mobileDrawer && !mobileDrawer.hidden) {
+      const focusable = $$('button:not([disabled]), a[href]', mobileDrawer);
+      if (!focusable.length) return;
+      const first = focusable[0], last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   });
 
@@ -191,41 +217,47 @@
   const bannerHeatmapTag = $("#banner-heatmap-tag");
 
   if (bannerHeatmapEl) {
-    fetch(`https://github-contributions-api.jogruber.de/v4/${USERNAME}?y=last`)
+    const githubController = new AbortController();
+    const githubTimeout = setTimeout(() => githubController.abort(), 7000);
+    fetch(`https://github-contributions-api.jogruber.de/v4/${USERNAME}?y=last`, { signal: githubController.signal })
       .then((res) => {
         if (!res.ok) throw new Error("Heatmap API error");
         return res.json();
       })
       .then((data) => {
         const contributions = Array.isArray(data.contributions) ? data.contributions : [];
-        if (!contributions.length) throw new Error("No contribution data");
+        if (!contributions.length || contributions.some((d) => !d || !/^\d{4}-\d{2}-\d{2}$/.test(d.date) || !Number.isInteger(d.count) || d.count < 0)) throw new Error("Invalid contribution data");
         const total = contributions.reduce((sum, d) => sum + (d.count || 0), 0);
         if (bannerHeatmapTag) {
           bannerHeatmapTag.textContent = `@${USERNAME} · ${total} contributions`;
         }
         const cells = contributions
           .map((d) => {
-            const lvl = Math.min(4, Math.max(0, Number(d.level) || 0));
+            const lvl = Math.min(4, Math.max(0, Math.floor(Number(d.level) || 0)));
             return `<div class="heatmap-cell lvl-${lvl}" title="${d.date}: ${d.count} contribution${d.count === 1 ? "" : "s"}"></div>`;
           })
           .join("");
         bannerHeatmapEl.innerHTML = `<div class="heatmap-grid">${cells}</div>`;
       })
-      .catch(() => {});
+      .catch(() => {
+        bannerHeatmapEl.innerHTML = "";
+        if (bannerHeatmapTag) bannerHeatmapTag.textContent = `@${USERNAME} · GitHub activity unavailable`;
+      }).finally(() => clearTimeout(githubTimeout));
   }
 
   /* ---------- Live LeetCode Stats & Submission Heatmap ---------- */
   const lcTotalEl = $("#lc-total");
   const lcHeatmapEl = $("#lc-heatmap");
   const lcHeatmapSummary = $("#lc-heatmap-summary");
+  if (lcTotalEl) lcTotalEl.textContent = "Loading…";
+  if (lcHeatmapSummary) lcHeatmapSummary.textContent = "Loading submission activity…";
 
   const renderLeetCodeHeatmap = (calendarObj) => {
     if (!lcHeatmapEl || !calendarObj || typeof calendarObj !== "object") return;
     const now = new Date();
     const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
     const dayMs = 86400000;
-    const endDay = new Date(todayUtc);
-    const totalDays = 52 * 7 + endDay.getUTCDay() + 1;
+    const totalDays = 365;
     const startUtc = todayUtc - (totalDays - 1) * dayMs;
 
     let yearTotal = 0;
@@ -233,16 +265,15 @@
     for (let i = 0; i < totalDays; i++) {
       const tsMs = startUtc + i * dayMs;
       const tsSec = String(Math.floor(tsMs / 1000));
-      const count = Number(calendarObj[tsSec]) || 0;
+      const value = Number(calendarObj[tsSec] ?? 0);
+      const count = Number.isSafeInteger(value) && value >= 0 ? value : 0;
       yearTotal += count;
       const lvl = count === 0 ? 0 : count <= 2 ? 1 : count <= 5 ? 2 : count <= 10 ? 3 : 4;
       const dateStr = new Date(tsMs).toISOString().slice(0, 10);
       cells.push(`<div class="heatmap-cell lvl-${lvl}" title="${dateStr}: ${count} submission${count === 1 ? "" : "s"}"></div>`);
     }
     lcHeatmapEl.innerHTML = `<div class="heatmap-grid">${cells.join("")}</div>`;
-    if (lcHeatmapSummary && yearTotal > 0) {
-      lcHeatmapSummary.innerHTML = `<strong>${yearTotal}</strong> submissions in the past year`;
-    }
+    if (lcHeatmapSummary) lcHeatmapSummary.textContent = `${yearTotal} submissions in the past year`;
   };
 
   if (lcTotalEl || lcHeatmapEl) {
@@ -251,77 +282,23 @@
     fetch(`https://leetcode-api-faisalshohag.vercel.app/${USERNAME}`, { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (!data || typeof data.totalSolved !== "number") throw new Error("Invalid LeetCode response");
+        if (!data || !Number.isInteger(data.totalSolved) || data.totalSolved < 0) throw new Error("Invalid LeetCode response");
         const total = data.totalSolved;
-        const easy = Number(data.easySolved) || 0;
-        const medium = Number(data.mediumSolved) || 0;
-        const hard = Number(data.hardSolved) || 0;
         if (lcTotalEl) lcTotalEl.textContent = String(total);
-        const easyEl = $("#lc-easy");
-        const medEl = $("#lc-medium");
-        const hardEl = $("#lc-hard");
-        if (easyEl) easyEl.textContent = String(easy);
-        if (medEl) medEl.textContent = String(medium);
-        if (hardEl) hardEl.textContent = String(hard);
-        if (total > 0) {
-          const easyBar = $(".lc-bar__fill--easy");
-          const medBar = $(".lc-bar__fill--medium");
-          const hardBar = $(".lc-bar__fill--hard");
-          if (easyBar) easyBar.style.width = `${((easy / total) * 100).toFixed(1)}%`;
-          if (medBar) medBar.style.width = `${((medium / total) * 100).toFixed(1)}%`;
-          if (hardBar) hardBar.style.width = `${((hard / total) * 100).toFixed(1)}%`;
-        }
-        if (data.submissionCalendar) {
-          renderLeetCodeHeatmap(data.submissionCalendar);
-        }
+        let calendar = data.submissionCalendar;
+        if (typeof calendar === "string") calendar = JSON.parse(calendar);
+        if (!calendar || typeof calendar !== "object" || Array.isArray(calendar)) throw new Error("Invalid submission calendar");
+        renderLeetCodeHeatmap(calendar);
       })
       .catch(() => {
+        if (lcTotalEl) lcTotalEl.textContent = "Unavailable";
+        if (lcHeatmapSummary) lcHeatmapSummary.textContent = "Submission activity unavailable";
         if (lcHeatmapEl) {
           lcHeatmapEl.innerHTML = `<p class="heatmap-loading">View live submission heatmap on <a href="https://leetcode.com/u/${USERNAME}/" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">leetcode.com/u/${USERNAME}</a>.</p>`;
         }
       })
       .finally(() => clearTimeout(timeoutId));
   }
-
-  /* ---------- Contact Form (mailto handoff) ---------- */
-  const form = $("#contact-form");
-  const formStatus = $("#form-status");
-
-  const validateField = (input) => {
-    const val = input.value.trim();
-    const ok = input.type === "email" ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val) : val.length > 0;
-    input.closest(".form-field")?.classList.toggle("invalid", !ok);
-    input.setAttribute("aria-invalid", String(!ok));
-    return ok;
-  };
-
-  form?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const fields = $$("input, textarea", form);
-    if (!fields.map(validateField).every(Boolean)) {
-      formStatus.textContent = "Please complete all fields with a valid email address.";
-      formStatus.className = "form-status error";
-      return;
-    }
-    const data = new FormData(form);
-    const subject = encodeURIComponent(`Portfolio contact from ${String(data.get("name")).trim()}`);
-    const body = encodeURIComponent(
-      `Name: ${String(data.get("name")).trim()}\nEmail: ${String(data.get("email")).trim()}\n\n${String(data.get("message")).trim()}`
-    );
-    formStatus.textContent = "Opening your email app with the message prepared.";
-    formStatus.className = "form-status success";
-    window.location.href = `mailto:?subject=${subject}&body=${body}`;
-  });
-
-  form &&
-    $$("input, textarea", form).forEach((field) => {
-      field.addEventListener("blur", () => {
-        if (field.value.trim() || field.getAttribute("aria-invalid") === "true") validateField(field);
-      });
-      field.addEventListener("input", () => {
-        if (field.getAttribute("aria-invalid") === "true") validateField(field);
-      });
-    });
 
   /* ---------- Footer Year ---------- */
   const yearEl = $("#year");

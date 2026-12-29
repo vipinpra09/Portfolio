@@ -1,58 +1,43 @@
 # Vipin Prajapati — Portfolio
 
-Personal portfolio showcasing my learning journey, projects, and technical interests across **Machine Learning / AI** and **Java Backend Development**.
+A static developer portfolio for Vipin Prajapati, a B.Tech CSE (AI & ML) student at RKGIT Ghaziabad (expected graduation 2029), focused on machine learning and Java backend development.
 
-## Live Portfolio
+## Run locally
 
-https://vipin-prajapati-portfolio.vercel.app/
+No build or package installation is required. From the repository root:
 
-## About Me
+```sh
+python3 -m http.server 8000
+```
 
-I'm Vipin Prajapati, a B.Tech Computer Science & Engineering (AI & ML) student at R.K.G.I.T, Uttar Pradesh, expected to graduate in 2029. I'm building foundations in machine learning and data experimentation while continuing to develop Java backend skills.
+Open http://localhost:8000. A local server is preferable to opening the file directly when checking browser features and external requests.
 
-My current interests include Python, data analysis, machine learning fundamentals, Java, Spring Boot, REST APIs, databases, and Data Structures & Algorithms. I am a student actively learning these areas, not claiming professional ML engineering experience.
+## Featured projects
 
-## Technical Areas
+1. [RoadCode](https://github.com/vipinpra09/RoadCode) — learning platform with roadmaps, progress tracking, study materials and Zuno AI. [Live site](https://roadcode.xyz/)
+2. [Attendify](https://github.com/vipinpra09/Attendify) — team-built college attendance management system. [Live site](https://attendify-eight-kappa.vercel.app/)
+3. ProjectSetu — Team Coddessy's SIH26103 infrastructure monitoring concept; no unverified repository or demo is linked.
+4. [BunkMeter](https://github.com/vipinpra09/BunkMeter) — browser-based attendance planner. [Live site](https://vipinpra09.github.io/BunkMeter/)
 
-- **Programming:** Python, Java, C++
-- **Machine Learning & Data:** NumPy, Pandas, scikit-learn and model evaluation concepts (learning)
-- **Backend:** Java, Spring Boot, REST APIs, Hibernate/JPA (learning and practice)
-- **Databases:** PostgreSQL, SQL
-- **Web:** HTML, CSS, JavaScript
-- **Tools:** Git, GitHub, VS Code, IntelliJ IDEA, Postman
-- **Problem Solving:** Data Structures & Algorithms
+## Features
 
-## Featured Projects
+Responsive layouts, light/dark themes, a keyboard-accessible command palette (Ctrl/Cmd+K), navigation and scrollspy, project filters, and GitHub and LeetCode activity with unavailable states. Activity data relies on third-party services and is not guaranteed to be available. The RoadCode preview is a screenshot of its public homepage.
 
-### [BunkMeter](https://github.com/vipinpra09/BunkMeter)
-A student attendance planning tool to calculate attendance and visualize how lecture attendance choices can affect the percentage.
+Contact links lead to the public social profiles. No email address is configured; the old form had no recipient.
 
-### [StudyCanvas](https://github.com/vipinpra09/rkgit-hackwarts-StudyCanvas)
-A student-oriented educational platform project focused on organizing and sharing learning resources.
+## Structure
 
-### Attendify
-A college mini-project focused on attendance tracking and student attendance information.
+- `index.html` — page content and metadata
+- `css/style.css` — responsive design and themes
+- `js/main.js` — interactions and activity fetching
+- `assets/profile.png` — profile image
+- `assets/roadcode-preview.webp` — optimized RoadCode homepage preview
+- `tests/` — local regression checks
 
-### SmartClass AI — Attendance Concept
-An AI/ML-oriented project exploring facial recognition and computer vision for classroom attendance workflows.
-
-## Current Learning Focus
-
-- Python and data handling with NumPy and Pandas
-- Machine learning fundamentals and model evaluation
-- Java and Spring Boot backend development
-- REST API design and database integration
-- Data Structures & Algorithms
+The retired `futuristic` stylesheet and script were unused by the page and have been removed.
 
 ## Connect
 
-- **GitHub:** https://github.com/vipinpra09
-- **LinkedIn:** https://www.linkedin.com/in/vipinprajapati7348/
-- **LeetCode:** https://leetcode.com/Vipinpra09
-
-## Repository Structure
-
-- `Vipin_Prajapati_Portfolio/index.html` — portfolio page
-- `Vipin_Prajapati_Portfolio/css/style.css` — styling and responsive layout
-- `Vipin_Prajapati_Portfolio/js/main.js` — interactions and typewriter animation
-
+- GitHub: https://github.com/vipinpra09
+- LinkedIn: https://www.linkedin.com/in/vipinprajapati7348/
+- LeetCode: https://leetcode.com/Vipinpra09
