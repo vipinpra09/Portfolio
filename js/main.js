@@ -80,6 +80,7 @@
   const commands = [
     { label: "About", hint: "Section", run: () => { location.hash = "#about"; } },
     { label: "Projects", hint: "Section", run: () => { location.hash = "#projects"; } },
+    { label: "Open Source Contributions", hint: "Section", run: () => { location.hash = "#open-source"; } },
     { label: "Learning Journey", hint: "Section", run: () => { location.hash = "#journey"; } },
     { label: "LeetCode Activity", hint: "Section", run: () => { location.hash = "#leetcode"; } },
     { label: "Skills & Technologies", hint: "Section", run: () => { location.hash = "#skills"; } },
@@ -211,6 +212,55 @@
       });
     });
   });
+
+  /* ---------- Recent Open Source Pull Requests ---------- */
+  const ossGrid = $("#oss-grid");
+  if (ossGrid) {
+    const makeOssCard = (pr) => {
+      const match = /^https:\/\/github\.com\/([a-zA-Z0-9_.-]+)\/([a-zA-Z0-9_.-]+)\/pull\/(\d+)$/.exec(pr.html_url || "");
+      if (!match || !pr.pull_request?.merged_at || typeof pr.title !== "string") return null;
+      const card = document.createElement("article");
+      card.className = "oss-card";
+      const top = document.createElement("div");
+      top.className = "oss-card__top";
+      const repo = document.createElement("span");
+      repo.className = "oss-repo";
+      repo.textContent = `${match[1]} / ${match[2]}`;
+      const status = document.createElement("span");
+      status.className = "oss-status";
+      status.textContent = "Merged";
+      top.append(repo, status);
+      const title = document.createElement("h3");
+      title.textContent = pr.title.replace(/^\[BUG\]\s*/i, "");
+      const bottom = document.createElement("div");
+      bottom.className = "oss-card__bottom";
+      const date = document.createElement("time");
+      const merged = new Date(pr.pull_request.merged_at);
+      if (!Number.isFinite(merged.getTime())) return null;
+      date.dateTime = merged.toISOString().slice(0, 10);
+      date.textContent = merged.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+      const link = document.createElement("a");
+      link.className = "btn-xs btn-xs--ghost";
+      link.href = pr.html_url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = `PR #${match[3]} ↗`;
+      bottom.append(date, link);
+      card.append(top, title, bottom);
+      return card;
+    };
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 7000);
+    const query = encodeURIComponent(`is:pr is:merged author:${USERNAME} -user:${USERNAME}`);
+    fetch(`https://api.github.com/search/issues?q=${query}&sort=created&order=desc&per_page=4`, { signal: controller.signal })
+      .then(res => { if (!res.ok) throw new Error("GitHub search unavailable"); return res.json(); })
+      .then(data => {
+        const cards = (Array.isArray(data.items) ? data.items : []).map(makeOssCard).filter(Boolean);
+        if (cards.length) ossGrid.replaceChildren(...cards);
+      })
+      .catch(() => {}) // Keep the verified, built-in contributions if GitHub is unavailable.
+      .finally(() => clearTimeout(timeout));
+  }
 
   /* ---------- GitHub Contribution Heatmap (Banner) ---------- */
   const bannerHeatmapEl = $("#banner-heatmap");
