@@ -1529,3 +1529,48 @@ ul[role="list"] {
   font-size: 11px;
   color: var(--text-muted);
 }
+
+/* Open source contributions */
+.oss-intro {
+  color: var(--text-muted, var(--muted));
+  font-size: .92rem;
+  line-height: 1.6;
+  margin: 0 0 1rem;
+}
+.oss-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: .85rem;
+}
+.oss-card {
+  display: flex;
+  flex-direction: column;
+  gap: .8rem;
+  padding: 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  min-width: 0;
+}
+.oss-card__top, .oss-card__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  flex-wrap: wrap;
+}
+.oss-card__bottom { margin-top: auto; }
+.oss-repo, .oss-card time {
+  font-size: .78rem;
+  color: var(--text-muted, var(--muted));
+  overflow-wrap: anywhere;
+}
+.oss-status {
+  color: #a78bfa;
+  border: 1px solid #8064c4;
+  border-radius: 20px;
+  padding: .2rem .55rem;
+  font-size: .72rem;
+}
+.oss-card h3 { font-size: 1rem; line-height: 1.45; margin: 0; }
+.oss-card p { font-size: .88rem; line-height: 1.55; margin: 0; color: var(--text-muted, var(--muted)); }
